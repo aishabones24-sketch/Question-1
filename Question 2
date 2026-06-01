@@ -1,0 +1,44 @@
+// L293D pins
+const int enablePin = 9; // PWM
+const int in1 = 8;
+const int in2 = 7;
+
+const int potPin = A0; // potentiometer pins
+ 
+int potValue = 0; //Creating intergers for values that are going to be taken from the potentiometer and motor
+int motorSpeed = 0;
+
+void setup() {
+  pinMode(enablePin, OUTPUT);
+  pinMode(in1, OUTPUT);
+  pinMode(in2, OUTPUT);
+}
+
+void loop() {
+  potValue = analogRead(potPin);
+
+  // ===== DEAD ZONE (STOP) =====
+  if (potValue > 480 && potValue < 540) { //if the potentiometer value is between 480 and 540
+    digitalWrite(in1, LOW);
+    digitalWrite(in2, LOW); // stop motor
+    analogWrite(enablePin, 0);
+  }
+
+  // ===== FORWARD =====
+  else if (potValue >= 540) { //if the potentiometer value is above or equal to 540 
+    digitalWrite(in1, HIGH);
+    digitalWrite(in2, LOW);
+
+    motorSpeed = map(potValue, 540, 1023, 0, 255); //map values so it goes forward
+    analogWrite(enablePin, motorSpeed);
+  }
+
+  // ===== REVERSE =====
+  else if (potValue <= 480) { //if the potentiometer value is below 480
+    digitalWrite(in1, LOW);
+    digitalWrite(in2, HIGH);
+
+    motorSpeed = map(potValue, 0, 480, 255, 0); //map values so it goes backward
+    analogWrite(enablePin, motorSpeed);
+  }
+}
